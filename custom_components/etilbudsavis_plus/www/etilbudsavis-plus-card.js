@@ -281,11 +281,6 @@ class EtilbudsavisPlusCard extends HTMLElement {
         ...values,
         store_id: storeId,
       });
-      await this._notifyItemAdded({
-        name: values.name,
-        count: values.count,
-        storeName: this._storeFor(storeId)?.name || "",
-      });
       await this._loadItemsAfterMutation(previousItems, listId);
       this._addOpen = false;
     } catch (error) {
@@ -316,12 +311,6 @@ class EtilbudsavisPlusCard extends HTMLElement {
         ...(values?.note ? { note: values.note } : {}),
         store_scope: fromAdd ? "preferred" : this._storeScope,
       });
-      await this._notifyItemAdded({
-        name: offer.title || values?.name || this._query,
-        count: values?.count ?? 1,
-        storeName: result.store_name || offer.store_name || this._storeFor(offer.store_id)?.name || "",
-        price: this._price(offer.price, offer.currency || "DKK"),
-      });
       await this._loadItemsAfterMutation(previousItems, listId);
       if (fromAdd) this._addOpen = false;
       if (result.note_saved === false) {
@@ -337,21 +326,6 @@ class EtilbudsavisPlusCard extends HTMLElement {
       this._addingOfferId = "";
       if (fromAdd) this._savingAdd = false;
       this._render();
-    }
-  }
-
-  async _notifyItemAdded({ name, count, storeName = "", price = "" }) {
-    const configuredService = this.config?.notification_service;
-    if (!configuredService) return;
-    const service = String(configuredService).replace(/^notify\./, "");
-    const details = [String(count) + "× " + name, storeName, price].filter(Boolean).join(" · ");
-    try {
-      await this._hass.callService("notify", service, {
-        title: "Vare tilføjet",
-        message: details,
-      });
-    } catch (error) {
-      this._listError = "Varen blev tilføjet, men mobilnotifikationen kunne ikke sendes.";
     }
   }
 

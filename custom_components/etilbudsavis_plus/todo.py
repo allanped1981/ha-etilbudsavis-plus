@@ -20,6 +20,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
 from .coordinator import ShoppingListData, ShoppingListsCoordinator
+from .notifications import async_notify_item_added
 
 _COUNT_PREFIX = re.compile(r"^(\d+)x\s+(.+)$", re.IGNORECASE)
 _NOTE_SUFFIX = re.compile(r"^(.*?)\s+\((.+)\)$")
@@ -113,6 +114,7 @@ class EtilbudsavisTodoList(
             count=count,
             short_description=note,
         )
+        await async_notify_item_added(self.hass, self.coordinator.config_entry, name, count)
         await self.coordinator.async_request_refresh()
 
     async def async_delete_todo_items(self, uids: list[str]) -> None:

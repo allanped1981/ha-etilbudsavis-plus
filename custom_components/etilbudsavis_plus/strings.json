@@ -40,13 +40,16 @@
         "description": "Changes apply only to the lists selected here.",
         "data": {
           "selected_list_ids": "Shopping lists",
-          "preferred_store_ids": "Preferred stores"
+          "preferred_store_ids": "Preferred stores",
+          "notification_service": "Notification action"
+        },
+        "data_description": {
+          "notification_service": "For example, notify.mobile_app_your_phone. Leave blank to disable notifications."
         }
       }
     },
     "error": {
-      "invalid_auth": "The account session has expired. Reauthenticate the integration.",
-      "cannot_connect": "Could not load shopping lists from eTilbudsavis."
+      "invalid_notification_service": "Enter an existing notify action."
     }
   }
 }

@@ -13,6 +13,7 @@ from .api import EtilbudsavisApiError, EtilbudsavisClient, SearchOptions
 from .const import CONF_LIST_IDS, CONF_PREFERRED_STORE_IDS, DOMAIN
 from .coordinator import ShoppingListsCoordinator
 from .models import Offer
+from .notifications import async_notify_item_added
 
 
 def _coordinator(hass: HomeAssistant) -> ShoppingListsCoordinator:
@@ -107,6 +108,10 @@ async def async_add_offer_to_list(
         )
     except AccountApiError as err:
         raise HomeAssistantError(str(err)) from err
+    price = f"{offer.price:.2f} {offer.currency or 'DKK'}" if offer.price is not None else ""
+    await async_notify_item_added(
+        hass, entry, offer.title, count, store_name=offer.store_name or "", price=price
+    )
     await coordinator.async_request_refresh()
 
     def find_created_item() -> dict[str, Any] | None:
