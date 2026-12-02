@@ -25,17 +25,15 @@ restart Home Assistant and reload the dashboard in the browser.
 
 ## Optional notifications
 
-To notify a phone or another target after an item is added from the card, add
-`notification_service` to that card's configuration and set it to a service
-available in your Home Assistant instance. For example:
+Open **Settings → Devices & services → eTilbudsavis Plus → Configure**.
+Set **Notification action** to a Home Assistant notify action, for example
+`notify.mobile_app_your_device`. Leave it blank to disable notifications.
 
-```yaml
-type: custom:etilbudsavis-plus-card
-notification_service: mobile_app_your_device
-```
-
-The notification option is disabled when omitted. The repository contains no
-device-specific service name.
+The integration sends a notification after a successful addition through the
+dashboard card, a synced Home Assistant to-do entity or the integration's MCP
+tools. When upgrading, copy the old `notification_service` value from your
+dashboard card to the integration settings, remove it from the card YAML, and
+reload the dashboard.
 
 ## Account and upstream API
 

@@ -40,13 +40,16 @@
         "description": "Ændringer påvirker kun de lister, der vælges her.",
         "data": {
           "selected_list_ids": "Indkøbslister",
-          "preferred_store_ids": "Foretrukne butikker"
+          "preferred_store_ids": "Foretrukne butikker",
+          "notification_service": "Notifikationshandling"
+        },
+        "data_description": {
+          "notification_service": "F.eks. notify.mobile_app_din_telefon. Lad feltet stå tomt for at slå notifikationer fra."
         }
       }
     },
     "error": {
-      "invalid_auth": "Kontosessionen er udløbet. Godkend integrationen igen.",
-      "cannot_connect": "Kunne ikke hente indkøbslister fra eTilbudsavis."
+      "invalid_notification_service": "Angiv en eksisterende notify-handling."
     }
   }
 }

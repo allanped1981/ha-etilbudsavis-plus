@@ -20,6 +20,7 @@ from .const import (
     DOMAIN,
 )
 from .coordinator import ShoppingListsCoordinator
+from .notifications import async_notify_item_added
 from .offer_actions import async_add_offer_to_list
 from .saved_searches import (
     async_remove_search,
@@ -184,7 +185,9 @@ async def websocket_add_item(
         short_description=msg["note"],
         business_public_id=msg["store_id"] or None,
     )
-    await _coordinator(hass).async_request_refresh()
+    coordinator = _coordinator(hass)
+    await async_notify_item_added(hass, coordinator.config_entry, msg["name"], msg["count"])
+    await coordinator.async_request_refresh()
     connection.send_result(msg["id"], {"item": result})
 
 

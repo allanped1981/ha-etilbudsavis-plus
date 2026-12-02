@@ -123,13 +123,14 @@ class OfferApiTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ValueError):
             SearchOptions(radius_m=25_000)
 
-    async def test_store_list_normalizes_and_deduplicates_dealers(self) -> None:
+    async def test_store_list_normalizes_deduplicates_and_sorts_dealers(self) -> None:
         session = FakeSession(
             FakeResponse(
                 200,
                 [
                     {"id": "1", "name": "Market A", "country": {"id": "DK"}},
-                    {"id": "2", "name": "Example Market", "country": {"id": "DK"}},
+                    {"id": "2", "name": "example Market", "country": {"id": "DK"}},
+                    {"id": "1", "name": "Market A", "country": {"id": "DK"}},
                 ],
             )
         )
@@ -137,8 +138,10 @@ class OfferApiTests(unittest.IsolatedAsyncioTestCase):
 
         stores = await client.list_stores()
 
-        self.assertEqual([store.name for store in stores], ["Market A", "Example Market"])
-        self.assertEqual(stores[0].country_id, "DK")
+        self.assertEqual(
+            [(store.store_id, store.name, store.country_id) for store in stores],
+            [("2", "example Market", "DK"), ("1", "Market A", "DK")],
+        )
 
 
 if __name__ == "__main__":

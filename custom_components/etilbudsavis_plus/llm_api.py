@@ -19,6 +19,7 @@ from .saved_searches import (
     async_save_search,
     get_saved_searches,
 )
+from .notifications import async_notify_item_added
 from .offer_actions import async_add_offer_to_list
 from .websocket_api import _offer_to_dict
 
@@ -266,12 +267,15 @@ class AddItemTool(llm.Tool):
         _selected_list(hass, list_id)
         entry = _coordinator(hass).config_entry
         client = _account_client(hass, entry)
+        name = str(tool_input.tool_args["name"])
+        count = min(int(tool_input.tool_args.get("count", 1)), 99)
         item = await client.add_item(
             list_id,
-            str(tool_input.tool_args["name"]),
-            count=min(int(tool_input.tool_args.get("count", 1)), 99),
+            name,
+            count=count,
             short_description=str(tool_input.tool_args.get("note", "")),
         )
+        await async_notify_item_added(hass, entry, name, count)
         await _coordinator(hass).async_request_refresh()
         return llm.ToolResult(data={"item": item, "offer_metadata_attached": False})
 
