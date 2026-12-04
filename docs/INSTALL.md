@@ -26,14 +26,15 @@ restart Home Assistant and reload the dashboard in the browser.
 ## Optional notifications
 
 Open **Settings → Devices & services → eTilbudsavis Plus → Configure**.
-Set **Notification action** to a Home Assistant notify action, for example
-`notify.mobile_app_your_device`. Leave it blank to disable notifications.
+In **Notification targets**, select one or more registered Home Assistant
+notification targets, such as your phone. Clear the selection to disable
+notifications. A target saved in version 0.1.18 carries over automatically.
 
 The integration sends a notification after a successful addition through the
 dashboard card, a synced Home Assistant to-do entity or the integration's MCP
-tools. When upgrading, copy the old `notification_service` value from your
-dashboard card to the integration settings, remove it from the card YAML, and
-reload the dashboard.
+tools. If upgrading from a version that configured notifications on the card,
+select the same target in the integration, remove `notification_service` from
+the card YAML, and reload the dashboard.
 
 ## Account and upstream API
 

@@ -1,6 +1,6 @@
 [project]
 name = "ha-etilbudsavis-plus"
-version = "0.1.18"
+version = "0.1.19"
 description = "eTilbudsavis custom integration for Home Assistant"
 requires-python = ">=3.12"
 dependencies = ["aiohttp>=3.10,<4"]

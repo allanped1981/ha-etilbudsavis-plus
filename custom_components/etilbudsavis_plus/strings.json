@@ -41,15 +41,15 @@
         "data": {
           "selected_list_ids": "Shopping lists",
           "preferred_store_ids": "Preferred stores",
-          "notification_service": "Notification action"
+          "notification_targets": "Notification targets"
         },
         "data_description": {
-          "notification_service": "For example, notify.mobile_app_your_phone. Leave blank to disable notifications."
+          "notification_targets": "Select one or more Home Assistant notification targets. Clear the selection to disable notifications."
         }
       }
     },
     "error": {
-      "invalid_notification_service": "Enter an existing notify action."
+      "invalid_notification_target": "Select a listed notification target."
     }
   }
 }

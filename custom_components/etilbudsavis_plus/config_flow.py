@@ -18,11 +18,12 @@ from .account_api import (
 from .api import EtilbudsavisApiError, EtilbudsavisClient
 from .const import (
     CONF_LIST_IDS,
-    CONF_NOTIFICATION_SERVICE,
+    CONF_NOTIFICATION_TARGETS,
     CONF_OTP,
     CONF_PREFERRED_STORE_IDS,
     DOMAIN,
 )
+from .notifications import notification_targets
 
 
 class EtilbudsavisPlusConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -200,20 +201,35 @@ class EtilbudsavisPlusOptionsFlow(config_entries.OptionsFlow):
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> config_entries.ConfigFlowResult:
+        saved_targets = notification_targets(self.config_entry)
+        targets = {
+            service: service.removeprefix("mobile_app_").replace("_", " ").capitalize()
+            + f" ({service})"
+            for service in self.hass.services.async_services().get("notify", {})
+            if service != "send_message"
+        }
+        if self.hass.services.has_service("notify", "send_message"):
+            targets.update(
+                (state.entity_id, f"{state.name} ({state.entity_id})")
+                for state in self.hass.states.async_all("notify")
+            )
+        for target in saved_targets:
+            targets.setdefault(target, target)
+
         errors: dict[str, str] = {}
         if user_input is not None:
-            service = user_input.get(CONF_NOTIFICATION_SERVICE, "").strip().removeprefix("notify.")
-            if not service or self.hass.services.has_service("notify", service):
+            selected_targets = user_input.get(CONF_NOTIFICATION_TARGETS, [])
+            if all(target in targets for target in selected_targets):
                 return self.async_create_entry(
                     data={
                         CONF_LIST_IDS: [str(item) for item in user_input[CONF_LIST_IDS]],
                         CONF_PREFERRED_STORE_IDS: [
                             str(item) for item in user_input[CONF_PREFERRED_STORE_IDS]
                         ],
-                        CONF_NOTIFICATION_SERVICE: service,
+                        CONF_NOTIFICATION_TARGETS: list(dict.fromkeys(selected_targets)),
                     }
                 )
-            errors[CONF_NOTIFICATION_SERVICE] = "invalid_notification_service"
+            errors[CONF_NOTIFICATION_TARGETS] = "invalid_notification_target"
 
         try:
             client = EtilbudsavisAccountClient(
@@ -248,13 +264,20 @@ class EtilbudsavisPlusOptionsFlow(config_entries.OptionsFlow):
         data_schema = vol.Schema(
             {
                 vol.Optional(
-                    CONF_NOTIFICATION_SERVICE,
-                    description={
-                        "suggested_value": self.config_entry.options.get(
-                            CONF_NOTIFICATION_SERVICE, ""
-                        )
-                    },
-                ): selector.TextSelector(),
+                    CONF_NOTIFICATION_TARGETS,
+                    default=saved_targets,
+                ): selector.SelectSelector(
+                    selector.SelectSelectorConfig(
+                        options=[
+                            {"value": value, "label": label}
+                            for value, label in sorted(
+                                targets.items(), key=lambda item: item[1].casefold()
+                            )
+                        ],
+                        multiple=True,
+                        mode=selector.SelectSelectorMode.DROPDOWN,
+                    )
+                ),
                 vol.Required(
                     CONF_LIST_IDS,
                     default=self.config_entry.options.get(
